@@ -53,6 +53,7 @@
     lazygit
     btop
     wl-clipboard
+    discord-ptb
   ];
 
   system.stateVersion = "26.05";

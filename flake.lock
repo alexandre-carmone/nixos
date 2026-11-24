@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793193205,
-        "narHash": "sha256-X6xa6sGA7RnJQuZGbFMC+K+KToWAlBDCCjJXfTwEPsw=",
+        "lastModified": 1794963576,
+        "narHash": "sha256-+CPrP74GDJ63f7bgEFC9Av4hbxc7K9WUNv1ZVRifRe8=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "095fef2f265c3c0da4fe315efba8f8a04495ab34",
+        "rev": "2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9",
         "type": "github"
       },
       "original": {
@@ -86,11 +86,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1794524179,
-        "narHash": "sha256-qHzh82k1v+TMJ7ePJS2yY9D9ZEkkhodI8fauA+wBa/E=",
+        "lastModified": 1794995278,
+        "narHash": "sha256-1KC3O1/oFh9Ed3bnKRl5b7zYdTeBOgqqNPlgr94VK/0=",
         "owner": "alexandre-carmone",
         "repo": "Junos",
-        "rev": "fc236c1709dd6b554cfa7b5eb9e1c456f53e2bdf",
+        "rev": "661bb66f2ca653d58db1cfc5995e72bdd52176e0",
         "type": "github"
       },
       "original": {
@@ -102,11 +102,11 @@
     "kstars": {
       "flake": false,
       "locked": {
-        "lastModified": 1794179709,
-        "narHash": "sha256-+6uMf86d9abqnhAc2b1y1BVrxPMI3hc/ujI4TJw053A=",
+        "lastModified": 1794992165,
+        "narHash": "sha256-h6M3+WPjd/a+zACG2vKRvg9S71b7IuyRAIBVOXLR1bA=",
         "owner": "alexandre-carmone",
         "repo": "kstars",
-        "rev": "baba5b11eaa17a013546ee4c8124ef185d0b84dc",
+        "rev": "68cb3698adc23f78500206d87397f9d5f3c4205f",
         "type": "github"
       },
       "original": {
