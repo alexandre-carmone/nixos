@@ -60,16 +60,20 @@ in
   # The driver XML files then install into the build tree, not $out.
   # Clients that list drivers from share/indi/*.xml (OST, see ./ost.nix)
   # never see these cameras. An absolute path puts the XML in $out.
-  # Only the two drivers used here: fixing indi-full rebuilds every driver.
+  # Every indi-* driver gets it; indi-full is built from this same set.
+  # The lib* SDK packages install no XML and stay as they are (cached).
   nixpkgs.overlays = [
     (final: prev: {
-      indi-3rdparty = prev.indi-3rdparty // lib.genAttrs
-        [ "indi-toupbase" "indi-playerone" ]
-        (name: prev.indi-3rdparty.${name}.overrideAttrs (old: {
-          cmakeFlags = (old.cmakeFlags or [ ]) ++ [
-            "-DINDI_DATA_DIR=${placeholder "out"}/share/indi"
-          ];
-        }));
+      indi-3rdparty = lib.mapAttrs
+        (name: pkg:
+          if lib.hasPrefix "indi-" name && lib.isDerivation pkg then
+            pkg.overrideAttrs (old: {
+              cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+                "-DINDI_DATA_DIR=${placeholder "out"}/share/indi"
+              ];
+            })
+          else pkg)
+        prev.indi-3rdparty;
     })
   ];
 

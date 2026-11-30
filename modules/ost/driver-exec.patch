@@ -1,0 +1,143 @@
+--- a/src/controller.cpp
++++ b/src/controller.cpp
+@@ -181,6 +181,7 @@
+     connect(_indiBus, &IndiBusClient::busDisconnected,     this, &Controller::onIndiBusDisconnected);
+     connect(_indiBus, &IndiBusClient::deviceRegistered,    this, &Controller::onIndiBusDeviceRegistered);
+     connect(_indiBus, &IndiBusClient::deviceGone,          this, &Controller::onIndiBusDeviceGone);
++    connect(_indiBus, &IndiBusClient::deviceDriverExec,    this, &Controller::onIndiBusDeviceDriverExec);
+     connect(_indiBus, &IndiBusClient::deviceConnected,     this, &Controller::onIndiBusDeviceConnected);
+     _indiBusRetryTimer = new QTimer(this);
+     connect(_indiBusRetryTimer, &QTimer::timeout, this, &Controller::onIndiBusRetryTimer);
+@@ -2101,6 +2102,74 @@
+         QTimer::singleShot(300, this, [this, deviceName]()
+         {
+             auto it = std::find_if(_activeIndiDrivers.begin(), _activeIndiDrivers.end(),
++                                   [&](const IndiDriverInfo & d)
++            {
++                return d.liveName == deviceName;
++            });
++            if (it == _activeIndiDrivers.end()) return;
++            _indiBus->requestConnectDevice(deviceName);
++            mLogger->info("Sent connect command for device: " + deviceName);
++        });
++    }
++}
++
++// The name-based match in onIndiBusDeviceRegistered() fails whenever a
++// driver names its devices unlike its catalog label: the device is then
++// listed with no binary, and startIndiDriver() may have left a placeholder
++// entry under the bare label that no device ever claims. The driver states
++// its own binary in DRIVER_INFO.DRIVER_EXEC: trust that over the name.
++void Controller::onIndiBusDeviceDriverExec(QString deviceName, QString binary)
++{
++    int idx = -1;
++    for (int i = 0; i < _activeIndiDrivers.size(); i++)
++        if (_activeIndiDrivers[i].liveName == deviceName) { idx = i; break; }
++    if (idx < 0 || _activeIndiDrivers[idx].binary == binary) return;
++
++    // Catalog entry for this binary: the name match when it agrees,
++    // otherwise the binary's first entry.
++    const IndiDriverInfo *best = bestCatalogMatchForLiveName(deviceName);
++    if (best && best->binary != binary) best = nullptr;
++    if (!best)
++        for (const IndiDriverInfo &d : _indiDrivers)
++            if (d.binary == binary) { best = &d; break; }
++
++    IndiDriverInfo entry;
++    if (best)
++        entry = *best;
++    else
++    {
++        entry.label = deviceName;
++        entry.binary = binary;
++    }
++    entry.liveName = deviceName;
++    _activeIndiDrivers[idx] = entry;
++
++    // Drop placeholders of the same binary that no live device backs.
++    _activeIndiDrivers.erase(
++        std::remove_if(_activeIndiDrivers.begin(), _activeIndiDrivers.end(),
++                       [&](const IndiDriverInfo & d)
++    {
++        return d.binary == binary && d.liveName != deviceName &&
++               !_indiBus->getDevice(d.liveName.toStdString().c_str()).isValid();
++    }),
++    _activeIndiDrivers.end());
++    updateControllerData("indiactivedrivers", activeIndiDriversToVariant());
++
++    _pendingMdpdBinaries.remove(binary);
++    mLogger->info("Resolved live device " + deviceName + " as driver " + binary + " from DRIVER_INFO");
++
++    const QString pendingPort = _pendingSerialPortByBinary.take(binary);
++    if (!pendingPort.isEmpty())
++    {
++        _indiBus->requestSetPort(deviceName, pendingPort);
++        mLogger->info("Set " + deviceName + " port to " + pendingPort);
++    }
++
++    if (_pendingAutoConnectBinaries.contains(binary))
++    {
++        QTimer::singleShot(300, this, [this, deviceName]()
++        {
++            auto it = std::find_if(_activeIndiDrivers.begin(), _activeIndiDrivers.end(),
+                                    [&](const IndiDriverInfo & d)
+             {
+                 return d.liveName == deviceName;
+--- a/src/controller.h
++++ b/src/controller.h
+@@ -239,6 +239,7 @@
+         void onIndiBusDisconnected();
+         void onIndiBusDeviceRegistered(QString deviceName);
+         void onIndiBusDeviceGone(QString deviceName);
++        void onIndiBusDeviceDriverExec(QString deviceName, QString binary);
+         void onIndiBusDeviceConnected(QString deviceName);
+         void onIndiBusRetryTimer();
+ 
+--- a/src/indibusclient.cpp
++++ b/src/indibusclient.cpp
+@@ -73,6 +73,22 @@
+     sendNewText(prop);
+ }
+ 
++void IndiBusClient::newProperty(INDI::Property property)
++{
++    if (strcmp(property.getName(), "DRIVER_INFO") != 0) return;
++    INDI::PropertyText tp = property;
++    if (!tp.isValid()) return;
++    for (std::size_t i = 0; i < tp.size(); i++)
++    {
++        const char *text = tp[i].getText();
++        if (strcmp(tp[i].getName(), "DRIVER_EXEC") == 0 && text && text[0])
++        {
++            emit deviceDriverExec(QString(property.getDeviceName()), QString(text));
++            return;
++        }
++    }
++}
++
+ void IndiBusClient::updateProperty(INDI::Property property)
+ {
+     if (strcmp(property.getName(), "CONNECTION") != 0) return;
+--- a/src/indibusclient.h
++++ b/src/indibusclient.h
+@@ -64,6 +64,12 @@
+         // on every shoot, re-triggering a config reload that aborted an
+         // exposure already in progress).
+         void deviceConnected(QString deviceName);
++        // DRIVER_INFO.DRIVER_EXEC, the binary that owns this device, as
++        // the driver itself reports it. Every INDI::DefaultDevice defines
++        // it, connected or not. Lets Controller tie a device to its
++        // driver even when the live name shares nothing with the XML
++        // catalog label (indi-toupbase: "Toupcam" vs "ToupTek ATR2600C").
++        void deviceDriverExec(QString deviceName, QString binary);
+ 
+     protected:
+         void serverConnected() override;
+@@ -71,6 +77,7 @@
+         void newDevice(INDI::BaseDevice dp) override;
+         void removeDevice(INDI::BaseDevice dp) override;
+         void updateProperty(INDI::Property property) override;
++        void newProperty(INDI::Property property) override;
+ 
+     private:
+         // Last known CONNECT state per device, tracked from this same

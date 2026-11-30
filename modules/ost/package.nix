@@ -43,6 +43,14 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-5OI5Pw+7f/ByqpBuRreD/MgCqePvU7REQCL+OdKRNt0=";
   };
 
+  patches = [
+    # Tie each live INDI device to its driver by DRIVER_INFO.DRIVER_EXEC,
+    # not only by name. Without it, a driver whose device names differ
+    # from its XML label (indi-toupbase: "Toupcam" vs "ToupTek ATR2600C")
+    # can't be started or connected from the setup wizard.
+    ./driver-exec.patch
+  ];
+
   nativeBuildInputs = [
     cmake
     pkg-config
