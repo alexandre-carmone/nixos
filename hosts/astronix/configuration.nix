@@ -65,9 +65,8 @@
   #};
 
   security.sudo.wheelNeedsPassword = false;
-  # Testing OST in place of junos-web: off, but kept as is to switch back.
   services.junos-web = {
-    enable = false;
+    enable = true;
     openFirewall = true;
     guider.enable = true;
     # Run as a user service in alexandre's Plasma session.
@@ -129,7 +128,6 @@
   # At launch, KStars connects Ekos Live to junos-web.
   # junos-web's httpAddr is on port 8080.
   # junos-server accepts any username and password.
-  # Off with junos-web: nothing listens on 8080 for KStars.
   services.astronix.ekosLive = {
     enable = config.services.junos-web.enable;
     server = "http://localhost:8080";
@@ -137,13 +135,14 @@
     password = "junos";
   };
 
-  # OST, a browser-driven observatory server, tested in place of junos-web.
+  # OST, a browser-driven observatory server, tried in place of junos-web.
+  # Off: junos-web is back. Kept as is to switch again.
   # Web UI on port 80, WebSocket on 9624.
   # It starts its own indiserver: no KStars needed.
   # Like junos-web, it runs in alexandre's Plasma session, started by
   # the SDDM autologin at boot.
   services.astronix.ost = {
-    enable = true;
+    enable = false;
     user = "alexandre";
     openFirewall = true;
     language = "fr";
