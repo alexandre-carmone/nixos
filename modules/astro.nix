@@ -56,6 +56,23 @@ in
 {
   imports = [ ./kstars.nix ./imppg.nix ./gsc.nix ];
 
+  # nixpkgs builds indi-3rdparty with a relative -DINDI_DATA_DIR=share/indi/.
+  # The driver XML files then install into the build tree, not $out.
+  # Clients that list drivers from share/indi/*.xml (OST, see ./ost.nix)
+  # never see these cameras. An absolute path puts the XML in $out.
+  # Only the two drivers used here: fixing indi-full rebuilds every driver.
+  nixpkgs.overlays = [
+    (final: prev: {
+      indi-3rdparty = prev.indi-3rdparty // lib.genAttrs
+        [ "indi-toupbase" "indi-playerone" ]
+        (name: prev.indi-3rdparty.${name}.overrideAttrs (old: {
+          cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+            "-DINDI_DATA_DIR=${placeholder "out"}/share/indi"
+          ];
+        }));
+    })
+  ];
+
   services.udev.packages = [
     pkgs.indi-full
     pkgs.indi-3rdparty.indi-toupbase
