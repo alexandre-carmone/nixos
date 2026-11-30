@@ -33,14 +33,14 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "ostserver";
-  version = "0.0.24";
+  version = "0.0.26-unstable-2026-11-30";
 
   src = fetchFromGitLab {
     domain = "gitlab.ostserver.fr";
     owner = "ost";
     repo = "ostserver";
-    tag = finalAttrs.version;
-    hash = "sha256-kBdOPDKXAv12p7rKAGd/iQnm+3doXgY8k4dUI8lskcc=";
+    rev = "da06f645875ae9337493d2712d8e8916b152f213";
+    hash = "sha256-5OI5Pw+7f/ByqpBuRreD/MgCqePvU7REQCL+OdKRNt0=";
   };
 
   nativeBuildInputs = [
@@ -80,12 +80,14 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace src/controller.cpp \
       --replace-fail 'const QString path = "/usr/share/indi";' \
         'const QString path = qEnvironmentVariable("OST_INDI_DRIVERS_DIR", "/usr/share/indi");'
+    # The solver runs in ostsolverhost, a child process: it inherits the
+    # variable. Navigator has two solve paths, hence two matches.
     substituteInPlace src/modules/navigator/navigator.cpp \
-      --replace-fail 'folders.append("/usr/share/astrometry/");' \
-        'folders.append(qEnvironmentVariable("OST_ASTROMETRY_DIR", "/usr/share/astrometry/"));'
+      --replace-fail 'req.indexFolders << "/usr/share/astrometry/";' \
+        'req.indexFolders << qEnvironmentVariable("OST_ASTROMETRY_DIR", "/usr/share/astrometry/");'
     substituteInPlace src/modules/polar/polar.cpp \
-      --replace-fail 'folders.append("/usr/share/astrometry");' \
-        'folders.append(qEnvironmentVariable("OST_ASTROMETRY_DIR", "/usr/share/astrometry"));'
+      --replace-fail 'req.indexFolders << "/usr/share/astrometry";' \
+        'req.indexFolders << qEnvironmentVariable("OST_ASTROMETRY_DIR", "/usr/share/astrometry");'
 
     # Without an avahi daemon that allows publishing, avahi_entry_group_new
     # returns NULL and the next call asserts. Fail the publish instead of
@@ -112,10 +114,10 @@ stdenv.mkDerivation (finalAttrs: {
     # via dpkg. A fetched tarball has neither. Fill in what we know.
     cat > generate-version.sh <<'SH'
     #!/bin/sh
-    sed -e 's|@GIT_SHA1@|unknown|g' \
-        -e 's|@GIT_DATE@|2026-10-25|g' \
+    sed -e 's|@GIT_SHA1@|${finalAttrs.src.rev}|g' \
+        -e 's|@GIT_DATE@|2026-11-30|g' \
         -e 's|@GIT_COMMIT_SUBJECT@|nixpkgs build|g' \
-        -e 's|@GIT_TAG@|${finalAttrs.version}|g' \
+        -e 's|@GIT_TAG@|0.0.26|g' \
         "$2" > "$1"
     SH
     patchShebangs generate-version.sh

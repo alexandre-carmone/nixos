@@ -8,6 +8,7 @@
     ../../modules/desktop-plasma.nix
     ../../modules/wifi-hotspot.nix
     ../../modules/ekoslive.nix
+    ../../modules/ost.nix
   ];
 
   networking.hostName = "astronomix";
@@ -64,8 +65,9 @@
   #};
 
   security.sudo.wheelNeedsPassword = false;
+  # Testing OST in place of junos-web: off, but kept as is to switch back.
   services.junos-web = {
-    enable = true;
+    enable = false;
     openFirewall = true;
     guider.enable = true;
     # Run as a user service in alexandre's Plasma session.
@@ -120,17 +122,37 @@
 
   # With nofail, nothing waits for the disk. So junos-web waits for it here.
   # Without capturesDir it retries every 5s forever.
-  systemd.user.services.junos-web.unitConfig.RequiresMountsFor =
-    "/run/media/alexandre/datas";
+  systemd.user.services.junos-web = lib.mkIf config.services.junos-web.enable {
+    unitConfig.RequiresMountsFor = "/run/media/alexandre/datas";
+  };
 
   # At launch, KStars connects Ekos Live to junos-web.
   # junos-web's httpAddr is on port 8080.
   # junos-server accepts any username and password.
+  # Off with junos-web: nothing listens on 8080 for KStars.
   services.astronix.ekosLive = {
-    enable = true;
+    enable = config.services.junos-web.enable;
     server = "http://localhost:8080";
     username = "alexandre";
     password = "junos";
+  };
+
+  # OST, a browser-driven observatory server, tested in place of junos-web.
+  # Web UI on port 80, WebSocket on 9624.
+  # It starts its own indiserver: no KStars needed.
+  # Like junos-web, it runs in alexandre's Plasma session, started by
+  # the SDDM autologin at boot.
+  services.astronix.ost = {
+    enable = true;
+    user = "alexandre";
+    openFirewall = true;
+    language = "fr";
+    indiPackages = with pkgs; [
+      indi-full
+      indi-3rdparty.indi-toupbase
+      indi-3rdparty.indi-playerone
+    ];
+    extraPackages = [ pkgs.gsc ];
   };
 
   environment.systemPackages = with pkgs; [
