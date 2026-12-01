@@ -33,5 +33,6 @@
     mangohud # FPS/frametime overlay: `mangohud %command%`
     heroic
     discord
+    prismlauncher
   ];
 }
