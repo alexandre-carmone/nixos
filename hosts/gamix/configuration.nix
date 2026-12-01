@@ -32,7 +32,7 @@
     #   type = "sendreceive"; # sendreceive | sendonly | receiveonly | receiveencrypted
     # };
   };
-  {
+  
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
