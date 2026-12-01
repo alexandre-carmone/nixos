@@ -32,6 +32,11 @@
     #   type = "sendreceive"; # sendreceive | sendonly | receiveonly | receiveencrypted
     # };
   };
+  {
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
 
   environment.systemPackages = with pkgs; [
     # RustDesk, client and server: connect to another machine, or be
