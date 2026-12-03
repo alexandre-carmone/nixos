@@ -49,6 +49,10 @@
     zellij
     lua
     luarocks
+    # For the LazyVim config cloned by modules/home.nix.
+    # nvim-treesitter compiles its grammars. Mason builds some servers.
+    gcc
+    gnumake
     qwerty-fr
     lazygit
     btop

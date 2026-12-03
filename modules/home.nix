@@ -1,7 +1,8 @@
 { inputs, theme ? "light", ... }:
 
 # Home-manager as a NixOS module, plus the user's home config.
-# Catppuccin theming (the flavor follows `theme`), Ghostty and Zellij.
+# Catppuccin theming (the flavor follows `theme`), Ghostty, Zellij and the
+# Neovim config.
 let
   preset = import ./theme.nix theme;
 in
@@ -13,8 +14,23 @@ in
   # Example: a zellij config.kdl written on first run.
   home-manager.backupFileExtension = "backup";
 
-  home-manager.users.alexandre = { pkgs, inputs, ... }: {
+  home-manager.users.alexandre = { pkgs, inputs, lib, config, ... }: {
     imports = [ inputs.catppuccin.homeModules.catppuccin ];
+    # Neovim config (LazyVim), cloned once into ~/.config/nvim.
+    # A real clone, not a store symlink: lazy.nvim writes lazy-lock.json and
+    # LazyVim writes lazyvim.json there, and the config is edited and pushed
+    # from any host. An existing ~/.config/nvim is never touched; update it
+    # with `git pull`.
+    # Fetch is HTTPS, so a fresh host needs no SSH key. Push goes over SSH.
+    # No network at activation: it warns, and the next activation retries.
+    home.activation.cloneNvimConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      nvimDir=${lib.escapeShellArg "${config.xdg.configHome}/nvim"}
+      if [ ! -e "$nvimDir" ]; then
+        run ${pkgs.git}/bin/git clone https://github.com/alexandre-carmone/nvim.git "$nvimDir" \
+          && run ${pkgs.git}/bin/git -C "$nvimDir" remote set-url --push origin git@github.com:alexandre-carmone/nvim.git \
+          || echo "nvim config: clone failed, will retry at the next activation" >&2
+      fi
+    '';
     catppuccin.enable = true;
     catppuccin.flavor = preset.flavor;
     catppuccin.accent = "mauve";

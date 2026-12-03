@@ -68,8 +68,6 @@ in
     # connected to from the phone or the other host. Not on the rig.
     rustdesk-flutter
     remmina # RDP/VNC client for the rig: 10.0.0.7, user alexandre, krdp password
-    gcc
-    gnumake
     gpclient
     teams-for-linux
     signal-desktop
