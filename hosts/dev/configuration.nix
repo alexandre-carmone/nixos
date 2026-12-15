@@ -20,8 +20,6 @@ in
     ../../modules/astro.nix
     ../../modules/desktop-gnome.nix
     ../../modules/docker.nix
-    #../../modules/wine.nix
-    #../../modules/autostakkert.nix
     ../../modules/graxpert.nix
     ../../modules/rc-astro.nix
     ../../modules/syncthing.nix
@@ -59,7 +57,10 @@ in
   # NixOS hooks it into GDM login, screen unlock and sudo.
   # Enroll a finger with `fprintd-enroll` after the rebuild.
   services.fprintd.enable = true;
-
+  networking.networkmanager.enable = true;
+  hardware.bluetooth.enable = true;
+  services.power-profiles-daemon.enable = true;
+  services.upower.enable= true;
   # Claude Desktop (Chat, Cowork, Code tabs). Flake input in flake.nix.
   programs.claude-desktop.enable = true;
 

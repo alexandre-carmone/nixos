@@ -11,6 +11,10 @@
       url = "github:alexandre-carmone/Junos";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs"; # this line is optional, prevents downloading two versions of nixpkgs but disables cache
+    };
     catppuccin.url = "github:catppuccin/nix/release-26.05";
     # Official Claude Desktop Linux beta, repackaged from Anthropic's .deb.
     # Not in nixpkgs. Tracks upstream automatically; `just update-input claude-desktop`.
