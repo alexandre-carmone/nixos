@@ -2,7 +2,7 @@
   description = "Nix config for an astrophoto computer";
 
   inputs = {
-    nixpkgs.url = "github:alexandre-carmone/nixpkgs/76a9f913e97bd77ca1d97a97c314f8996fea5865";
+    nixpkgs.url = "github:alexandre-carmone/nixpkgs/acb24ea29e3b03793886310cef904d4602990acd";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -130,17 +130,37 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1793996580,
-        "narHash": "sha256-GiU2viXiN9PuxAHnsH7whX3bF9cVtn72fPar0Hd5Lgk=",
+        "lastModified": 1797330575,
+        "narHash": "sha256-ALuecppamsxoguv3rr9i8+mxmDzhYZ/yFmf/JUdNpmU=",
         "owner": "alexandre-carmone",
         "repo": "nixpkgs",
-        "rev": "76a9f913e97bd77ca1d97a97c314f8996fea5865",
+        "rev": "acb24ea29e3b03793886310cef904d4602990acd",
         "type": "github"
       },
       "original": {
         "owner": "alexandre-carmone",
         "repo": "nixpkgs",
-        "rev": "76a9f913e97bd77ca1d97a97c314f8996fea5865",
+        "rev": "acb24ea29e3b03793886310cef904d4602990acd",
+        "type": "github"
+      }
+    },
+    "noctalia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797266745,
+        "narHash": "sha256-NZYIlTZcO6xKtGzzVaUQIg4oS7UyZ+aA7Yf1aXy9p50=",
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "rev": "ff89abd23aac80dfcfb2526b8741d066259fb17e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
         "type": "github"
       }
     },
@@ -151,7 +171,8 @@
         "home-manager": "home-manager",
         "junos": "junos",
         "kstars": "kstars",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "noctalia": "noctalia"
       }
     },
     "rust-overlay": {
