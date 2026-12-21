@@ -6,6 +6,7 @@
     ./nvidia.nix
     ./cuda.nix
     ../../modules/common.nix
+    ../../modules/docker.nix
     ../../modules/astro.nix
     ../../modules/rc-astro.nix
     ../../modules/graxpert.nix

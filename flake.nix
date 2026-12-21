@@ -32,6 +32,15 @@
       url = "github:alexandre-carmone/kstars";
       flake = false;
     };
+    # OST: package and NixOS module (services.ostserver) from the flake
+    # in the local checkout. Uncommitted changes to tracked files are
+    # included. While that tree is dirty the input stays out of
+    # flake.lock and every build reads the checkout as it is. Once it is
+    # clean the lock pins a commit: `nix flake update ost-src` to move.
+    ost-src = {
+      url = "git+file:///home/alexandre/Projects/OST";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, catppuccin, ... }@inputs:
@@ -63,6 +72,7 @@
         home-manager.nixosModules.home-manager
         catppuccin.nixosModules.catppuccin
         inputs.junos.nixosModules.default
+        inputs.ost-src.nixosModules.default
       ];
     };
 

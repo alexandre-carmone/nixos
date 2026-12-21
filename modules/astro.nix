@@ -58,7 +58,7 @@ in
 
   # nixpkgs builds indi-3rdparty with a relative -DINDI_DATA_DIR=share/indi/.
   # The driver XML files then install into the build tree, not $out.
-  # Clients that list drivers from share/indi/*.xml (OST, see ./ost.nix)
+  # Clients that list drivers from share/indi/*.xml (OST, services.ostserver from the OST flake)
   # never see these cameras. An absolute path puts the XML in $out.
   # Every indi-* driver gets it; indi-full is built from this same set.
   # The lib* SDK packages install no XML and stay as they are (cached).

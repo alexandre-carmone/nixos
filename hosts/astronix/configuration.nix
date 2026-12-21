@@ -8,7 +8,6 @@
     ../../modules/desktop-plasma.nix
     ../../modules/wifi-hotspot.nix
     ../../modules/ekoslive.nix
-    ../../modules/ost.nix
   ];
 
   networking.hostName = "astronomix";
@@ -66,7 +65,7 @@
 
   security.sudo.wheelNeedsPassword = false;
   services.junos-web = {
-    enable = true;
+    enable = false;
     openFirewall = true;
     guider.enable = true;
     # Run as a user service in alexandre's Plasma session.
@@ -136,22 +135,50 @@
   };
 
   # OST, a browser-driven observatory server, tried in place of junos-web.
-  # Off: junos-web is back. Kept as is to switch again.
-  # Web UI on port 80, WebSocket on 9624.
-  # It starts its own indiserver: no KStars needed.
-  # Like junos-web, it runs in alexandre's Plasma session, started by
-  # the SDDM autologin at boot.
-  services.astronix.ost = {
-    enable = false;
+  # Package and module (services.ostserver) come from the OST flake
+  # (flake input ost-src). Web UI on port 80, WebSocket on 9624.
+  # It starts its own indiserver: no KStars needed. The default INDI set,
+  # indi-full-nonfree, has the toupbase and playerone drivers.
+  # A system service, run as alexandre so the profiles and captures are
+  # that user's files, like KStars'. alexandre is in dialout (astro.nix).
+  services.ostserver = {
+    enable = true;
     user = "alexandre";
+    group = "users";
+    # Keeps the database of the earlier module.
+    stateDir = "/var/lib/ost";
+    # Outside stateDir: the module makes stateDir 0750, nginx must reach this.
+    mediaDir = "/var/lib/ost-media";
     openFirewall = true;
-    language = "fr";
-    indiPackages = with pkgs; [
-      indi-full
-      indi-3rdparty.indi-toupbase
-      indi-3rdparty.indi-playerone
+    settings = {
+      lng = "fr";
+      loglevel = 1;
+      grant = 0;
+    };
+  };
+
+  # The CCD Simulator calls `gsc` to draw stars (modules/gsc.nix).
+  systemd.services.ostserver = lib.mkIf config.services.ostserver.enable {
+    path = [ pkgs.gsc ];
+    # Same as junos-web above: wait for the disk, so captures never land
+    # on the root disk under the empty mount point.
+    unitConfig.RequiresMountsFor = config.services.ostserver.mediaDir;
+  };
+
+  # OST's captures go on the astrophoto disk, in `ost` next to junos-web's
+  # `astrophoto` and `junos-data`. The folder is bind-mounted over OST's
+  # mediaDir instead of pointing mediaDir at it: nginx serves mediaDir
+  # and can't traverse the 0700 mount point, but it can reach the same
+  # directory through the bind mount.
+  # The folder must exist on the disk: mkdir /run/media/alexandre/datas/ost
+  fileSystems.${config.services.ostserver.mediaDir} = {
+    device = "/run/media/alexandre/datas/ost";
+    fsType = "none";
+    options = [
+      "bind"
+      "nofail"
+      "x-systemd.requires-mounts-for=/run/media/alexandre/datas"
     ];
-    extraPackages = [ pkgs.gsc ];
   };
 
   environment.systemPackages = with pkgs; [

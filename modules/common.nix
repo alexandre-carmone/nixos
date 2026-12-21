@@ -58,6 +58,7 @@
     btop
     wl-clipboard
     discord-ptb
+    claude-code
   ];
 
   system.stateVersion = "26.05";

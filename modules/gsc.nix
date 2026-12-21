@@ -61,7 +61,7 @@ let
 in
 {
   # Also as pkgs.gsc, so services can put it on their PATH
-  # (services.astronix.ost.extraPackages, in ./ost.nix).
+  # (systemd.services.ostserver.path, in hosts/astronix).
   nixpkgs.overlays = [ (final: prev: { inherit gsc; }) ];
 
   environment.systemPackages = [ gsc ];
