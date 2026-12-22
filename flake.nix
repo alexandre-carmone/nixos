@@ -29,7 +29,7 @@
     # To test unpushed commits, override it for one build:
     #   --override-input kstars git+file:///home/alexandre/Projects/kstars
     kstars = {
-      url = "github:alexandre-carmone/kstars";
+      url = "github:alexandre-carmone/kstars/3d27d542b8d9fa9c7ac224edb2926568fb5776f2";
       flake = false;
     };
     # OST: package and NixOS module (services.ostserver) from the flake
