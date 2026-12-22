@@ -164,6 +164,26 @@
         "type": "github"
       }
     },
+    "ost-src": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797005208,
+        "narHash": "sha256-FwhynR37f0li/ZfwD/ivhndx/xb4LV6JvTmmzcjusa0=",
+        "ref": "refs/heads/main",
+        "rev": "f7e51ece55fc46c46e03e68854c5de3804b4e781",
+        "revCount": 3388,
+        "type": "git",
+        "url": "file:///home/alexandre/Projects/OST"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/alexandre/Projects/OST"
+      }
+    },
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
@@ -172,7 +192,8 @@
         "junos": "junos",
         "kstars": "kstars",
         "nixpkgs": "nixpkgs_2",
-        "noctalia": "noctalia"
+        "noctalia": "noctalia",
+        "ost-src": "ost-src"
       }
     },
     "rust-overlay": {
